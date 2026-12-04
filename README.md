@@ -2,6 +2,10 @@
 
 A11yClass is an offline accessibility auditor for a teacher's course page. Paste synthetic or permission-cleared HTML and the prototype runs eight named source checks, ranks the first three repairs, and creates a printable summary a teacher can hand to IT.
 
+**Live demo:** [https://aariv.xyz/a11yclass/](https://aariv.xyz/a11yclass/)
+
+**Devpost submission guide:** [DEVPOST_SUBMISSION.md](DEVPOST_SUBMISSION.md)
+
 **Intended learner.** A student using a screen reader or keyboard-only navigation.
 
 **Task.** Find the week's reading and submit an assignment.
