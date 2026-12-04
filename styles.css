@@ -181,7 +181,96 @@ main {
   align-items: end;
   display: flex;
   justify-content: space-between;
-  margin-bottom: clamp(1.6rem, 3vw, 2.4rem);
+  margin-bottom: clamp(0.9rem, 1.7vw, 1.35rem);
+}
+
+.judge-strip {
+  align-items: center;
+  background: rgba(255, 253, 248, 0.94);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-small);
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(20rem, 1.1fr) auto minmax(19rem, 0.9fr);
+  margin-bottom: 1.25rem;
+  padding: 0.95rem;
+}
+
+.problem-statement {
+  color: var(--ink);
+  font-size: clamp(1rem, 1.2vw, 1.14rem);
+  font-weight: 720;
+  letter-spacing: -0.012em;
+  line-height: 1.4;
+  margin: 0;
+  max-width: 70ch;
+}
+
+.judge-action {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: start;
+}
+
+.judge-action span {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 650;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.judge-demo-button {
+  white-space: nowrap;
+}
+
+.judge-demo-button[aria-disabled="true"] {
+  cursor: wait;
+  opacity: 0.74;
+}
+
+.judge-proof {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--teal);
+  border-radius: 12px;
+  display: grid;
+  gap: 0.22rem;
+  min-width: 0;
+  padding: 0.75rem 0.85rem;
+}
+
+.judge-proof.proof-bad {
+  border-left-color: var(--red);
+}
+
+.judge-proof.proof-warn {
+  border-left-color: var(--amber);
+}
+
+.judge-proof.proof-good {
+  border-left-color: var(--green);
+}
+
+.proof-label {
+  color: var(--teal-strong);
+  font-size: 0.7rem;
+  font-weight: 820;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.judge-proof strong {
+  color: var(--ink);
+  font-size: 0.94rem;
+  line-height: 1.25;
+}
+
+.judge-proof span:last-child {
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.35;
 }
 
 h1,
@@ -925,6 +1014,14 @@ tbody tr:hover {
     flex-wrap: wrap;
   }
 
+  .judge-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .judge-action span {
+    white-space: normal;
+  }
+
   .site-nav {
     justify-content: flex-start;
     order: 3;
@@ -973,6 +1070,18 @@ tbody tr:hover {
   .input-panel,
   .overview-panel {
     padding: 0.85rem;
+  }
+
+  .judge-strip {
+    padding: 0.85rem;
+  }
+
+  .judge-demo-button {
+    width: 100%;
+  }
+
+  .judge-action {
+    width: 100%;
   }
 
   .score-layout {

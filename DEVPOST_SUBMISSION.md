@@ -10,6 +10,13 @@ A11yClass is an offline course-page accessibility auditor that shows teachers wh
 - Source repository: https://github.com/draarivpatel-ui/a11yclass
 - Demo video: `video/demo.mp4` in the source repository
 
+## 30-second judge walkthrough
+
+1. Open the live demo and click **Run 30s Judge Demo** above the fold. The button sits beside the problem statement and the live proof card.
+2. In the first segment, the real parser and eight-check engine audit the synthetic **Needs repair** page, then the proof card reports the computed coverage, check totals, finding count and first ranked repair.
+3. The flow scrolls to the per-check evidence, then loads **Borderline** and **Repaired** and re-audits each one with the same local engine so judges can compare real coverage transitions.
+4. In the final segment, the demo generates the printable Markdown handoff, reports its computed byte size and checklist-row count, then returns to the verdict. No canned metric, upload, network call or AI runtime is involved.
+
 ## 60-second judge demo script
 
 1. **0-10 seconds:** Open the live demo. The synthetic **Needs repair** course page is loaded and audited automatically. Point out the "Offline static app" pill and explain that pasted HTML is not uploaded.

@@ -7,6 +7,10 @@ const nodes = {
   count: $('#character-count'),
   run: $('#run-audit'),
   clear: $('#clear-input'),
+  judgeDemo: $('#judge-demo'),
+  judgeProof: $('#judge-proof'),
+  judgeProofHeadline: $('#judge-proof-headline'),
+  judgeProofDetail: $('#judge-proof-detail'),
   auditState: $('#audit-state'),
   coverageValue: $('#coverage-value'),
   coverageBar: $('#coverage-bar'),
@@ -60,7 +64,8 @@ function loadSample(id, run = true) {
   nodes.source.value = sample.html;
   setPressed();
   updateCount();
-  if (run) runAudit({ focusResults: false });
+  if (run) return runAudit({ focusResults: false });
+  return null;
 }
 
 function resultBadge(status) {
@@ -248,10 +253,163 @@ function runAudit({ focusResults = true } = {}) {
     const report = auditHtml(nodes.source.value);
     renderReport(report);
     if (focusResults) nodes.resultsTitle.focus({ preventScroll: false });
+    return report;
   } catch (error) {
     nodes.auditState.textContent = 'Audit error';
     nodes.coverageExplanation.textContent = `The audit could not run. ${error.message}`;
+    return null;
   }
+}
+
+function plural(count, singular, pluralForm = `${singular}s`) {
+  return `${count} ${count === 1 ? singular : pluralForm}`;
+}
+
+function coverageValue(score) {
+  return score.percent === null ? 'no score' : `${score.percent}%`;
+}
+
+function coveragePhrase(score) {
+  return score.percent === null ? 'no calculable checklist coverage' : `${score.percent}% checklist coverage`;
+}
+
+function auditSummary(report) {
+  return `${coveragePhrase(report.score)}, ${report.score.passed} passed, ${report.score.border} borderline, ${report.score.failed} failed and ${plural(report.findings.length, 'finding')}`;
+}
+
+function setJudgeProof(headline, detail, tone = '') {
+  nodes.judgeProofHeadline.textContent = headline;
+  nodes.judgeProofDetail.textContent = detail;
+  nodes.judgeProof.className = `judge-proof${tone ? ` proof-${tone}` : ''}`;
+}
+
+function scrollToSection(selector) {
+  document.querySelector(selector)?.scrollIntoView({ block: 'start' });
+}
+
+function requireDemoReport(report, label) {
+  if (!report) throw new Error(`The ${label} sample could not be audited.`);
+  return report;
+}
+
+let judgeDemoRunning = false;
+let judgeDemoTimers = [];
+
+function scheduleJudgeStep(delay, step) {
+  judgeDemoTimers.push(window.setTimeout(step, delay));
+}
+
+function finishJudgeDemo() {
+  judgeDemoRunning = false;
+  judgeDemoTimers = [];
+  nodes.judgeDemo.removeAttribute('aria-disabled');
+  nodes.judgeDemo.textContent = 'Run 30s Judge Demo';
+}
+
+function failJudgeDemo(error) {
+  for (const timer of judgeDemoTimers) window.clearTimeout(timer);
+  finishJudgeDemo();
+  setJudgeProof('Judge demo could not complete.', error instanceof Error ? error.message : 'The local demo run stopped unexpectedly.', 'bad');
+  nodes.auditState.textContent = 'Judge demo error';
+}
+
+function runJudgeDemo() {
+  if (judgeDemoRunning) {
+    setJudgeProof('Judge demo is already running.', 'The current 30-second local audit sequence will finish before another run can start.', 'warn');
+    return;
+  }
+  judgeDemoRunning = true;
+  judgeDemoTimers = [];
+  nodes.judgeDemo.setAttribute('aria-disabled', 'true');
+  nodes.judgeDemo.textContent = 'Judge demo running';
+
+  const results = {};
+  try {
+    results.problem = requireDemoReport(loadSample('problem', true), 'needs repair');
+    const topFix = results.problem.topFixes[0];
+    scrollToSection('#auditor');
+    setJudgeProof(
+      `Step 1: needs-repair page computes ${coverageValue(results.problem.score)} coverage`,
+      `${auditSummary(results.problem)}. First repair: ${topFix ? `${topFix.checkName} at line ${topFix.element.line}` : 'no ranked repair'}.`,
+      'bad'
+    );
+  } catch (error) {
+    failJudgeDemo(error);
+    return;
+  }
+
+  scheduleJudgeStep(8000, () => {
+    try {
+      scrollToSection('#results');
+      const topFix = results.problem.topFixes[0];
+      setJudgeProof(
+        'Step 2: source evidence is ranked for repair',
+        topFix
+          ? `The engine computed ${plural(results.problem.findings.length, 'finding')}. Top repair is ${topFix.checkName}: ${topFix.fix} Element ${topFix.element.reference}, line ${topFix.element.line}, column ${topFix.element.column}.`
+          : 'The audit computed no ranked repair candidates.',
+        'warn'
+      );
+    } catch (error) {
+      failJudgeDemo(error);
+    }
+  });
+
+  scheduleJudgeStep(14000, () => {
+    try {
+      results.borderline = requireDemoReport(loadSample('borderline', true), 'borderline');
+      scrollToSection('#auditor');
+      setJudgeProof(
+        `Step 3: borderline page computes ${coverageValue(results.borderline.score)} coverage`,
+        `${auditSummary(results.borderline)}. Borderline checks require human confirmation instead of automatic failure.`,
+        'warn'
+      );
+    } catch (error) {
+      failJudgeDemo(error);
+    }
+  });
+
+  scheduleJudgeStep(20000, () => {
+    try {
+      results.repaired = requireDemoReport(loadSample('repaired', true), 'repaired');
+      scrollToSection('#auditor');
+      setJudgeProof(
+        `Step 4: repaired page computes ${coverageValue(results.repaired.score)} coverage`,
+        `${auditSummary(results.repaired)}. Passing coverage is still triage evidence, not WCAG certification.`,
+        'good'
+      );
+    } catch (error) {
+      failJudgeDemo(error);
+    }
+  });
+
+  scheduleJudgeStep(25000, () => {
+    try {
+      scrollToSection('#handoff');
+      const markdownBytes = new TextEncoder().encode(results.repaired.summaryMarkdown).length;
+      setJudgeProof(
+        'Step 5: print handoff evidence is generated',
+        `Markdown evidence is ${markdownBytes} bytes with ${results.repaired.printModel.checkLines.length} checklist rows and ${results.repaired.printModel.assumptions.length} stated audit assumptions.`,
+        'good'
+      );
+    } catch (error) {
+      failJudgeDemo(error);
+    }
+  });
+
+  scheduleJudgeStep(30000, () => {
+    try {
+      const finalReport = requireDemoReport(loadSample('repaired', true), 'repaired');
+      scrollToSection('#auditor');
+      setJudgeProof(
+        `Verdict: ${coverageValue(results.problem.score)} to ${coverageValue(finalReport.score)} checklist coverage`,
+        `The same eight-check engine compared problem, borderline and repaired synthetic pages in 30 seconds. Coverage is triage only, never WCAG certification.`,
+        finalReport.score.percent === 100 ? 'good' : 'warn'
+      );
+      finishJudgeDemo();
+    } catch (error) {
+      failJudgeDemo(error);
+    }
+  });
 }
 
 async function copyReport() {
@@ -288,6 +446,7 @@ function downloadReport() {
   nodes.copyStatus.textContent = 'Downloaded.';
 }
 
+nodes.judgeDemo.addEventListener('click', runJudgeDemo);
 for (const button of nodes.sampleButtons) {
   button.addEventListener('click', () => loadSample(button.dataset.sample, true));
 }
