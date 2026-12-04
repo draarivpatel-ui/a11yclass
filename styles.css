@@ -232,8 +232,7 @@ main {
 
 .judge-proof {
   background: #fff;
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--teal);
+  border: 1px solid rgba(0, 95, 115, 0.42);
   border-radius: 12px;
   display: grid;
   gap: 0.22rem;
@@ -242,15 +241,15 @@ main {
 }
 
 .judge-proof.proof-bad {
-  border-left-color: var(--red);
+  border-color: rgba(158, 53, 43, 0.55);
 }
 
 .judge-proof.proof-warn {
-  border-left-color: var(--amber);
+  border-color: rgba(167, 99, 7, 0.5);
 }
 
 .judge-proof.proof-good {
-  border-left-color: var(--green);
+  border-color: rgba(45, 105, 78, 0.5);
 }
 
 .proof-label {
@@ -317,6 +316,7 @@ h3 {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow-small);
+  min-width: 0;
 }
 
 .input-panel,
@@ -938,12 +938,19 @@ tbody tr:hover {
 
 .print-summary table {
   margin-top: 0.5rem;
+  table-layout: fixed;
 }
 
 .print-summary th,
 .print-summary td {
   border: 1px solid #aaa;
+  overflow-wrap: anywhere;
   padding: 0.45rem 0.55rem;
+  white-space: normal;
+}
+
+.print-summary li {
+  overflow-wrap: anywhere;
 }
 
 .print-summary thead th {

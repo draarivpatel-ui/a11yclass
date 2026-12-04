@@ -103,6 +103,12 @@ try {
   await sleep(350);
   check('problem sample restores findings', await evaluate(`document.querySelectorAll('.evidence-card').length`) >= 10);
   check('print summary populated', await evaluate(`document.querySelector('#print-summary').textContent.includes('Fix these three first')`));
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true }, sid);
+  await sleep(350);
+  const mobileWidth = await evaluate(`({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth, body: document.body.scrollWidth })`);
+  check('no horizontal overflow at 390x844', mobileWidth.scroll <= mobileWidth.client && mobileWidth.body <= mobileWidth.client, `${mobileWidth.scroll}/${mobileWidth.client}`);
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false }, sid);
+  await sleep(250);
   await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 }, sid);
   await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 }, sid);
   check('keyboard focus lands on a visible control', await evaluate(`(() => { const e=document.activeElement; if(!e) return false; const r=e.getBoundingClientRect(); return r.width>0 && r.height>0; })()`));
